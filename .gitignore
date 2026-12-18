@@ -1,0 +1,25 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*~
+__pycache__/
+# generated CAD + renders (rebuilt by the scripts; kept in /root/backups/solidcraft and /srv/solidcraft/files)
+*.sc
+*.sc.bak
+*.step
+*.stl
+*.3mf
+*.png
+*.glb
+# generated data
+v3/out_t096.json
+v3/check_out.json
+v3/layouts.json
+v3/doc_batch.json
+v3/doc_widget.js
+v3/t096_v3_concepts.html
+onshape*/state.json
+onshape*/doc.json
+# secrets never belong here
+*.env
+*.key

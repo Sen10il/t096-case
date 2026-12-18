@@ -1,0 +1,18 @@
+{
+ "Heltec T096 board model (copy of Damon Broder public STEP)": {
+  "did": "1ca6b3bc1da71cbaae6d9fdd",
+  "wid": "175c41fecbb4f787ce804f77",
+  "vid": "ff33210f4b4cc78df42b22a5",
+  "partstudio": [
+   "b1d598fd245f29bf37fac998"
+  ]
+ },
+ "18650 Li-Ion cell model (copy of Werner Pretorius public STEP)": {
+  "did": "bb20f9aee1aaeb84cca148a0",
+  "wid": "5bd6f792e23cfbb40b7cce96",
+  "vid": "8d24adebef8d7c095d71a5ff",
+  "partstudio": [
+   "718081b2ecdc205f88981234"
+  ]
+ }
+}

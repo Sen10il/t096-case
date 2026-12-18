@@ -1,0 +1,5 @@
+{"commands":[
+ {"command":"inspect.measure","params":{"bodies":["Front","Back","Hold-down"]}},
+ {"command":"inspect.interference","params":{}},
+ {"command":"inspect.holes","params":{"bodies":["Front","Back","Hold-down"]}}
+]}
