@@ -13,7 +13,8 @@ X0, X1, Y0, Y1, ZB, ZF = IX0-W, IX1+W, -IY-W, IY+W, IZB-BT, IZF+W
 TP = 0.75  # side taper: halfway between straight and the 1.5 mm taper (21 Dec, Scotty)
 CELL = dict(x0=0.5, x1=73.0, zc=-14.0, d=23.0)
 CS = [(-2.8, -9.4), (-2.8, 9.4)]   # case screws (back plate -> front)
-HD = [(-2.8, -10.4), (-2.8, 10.4), (57.5, -10.5), (57.5, 10.5)]
+HD = [(-2.8, -11.4), (-2.8, 10.4),   # -y USB-end screw moved 1 mm out (21 Dec)
+      (57.5, -10.5), (57.5, 10.5)]
 cmds = []
 def c(cmd, **kw): cmds.append({"command": cmd, "params": kw})
 def box(name, x0, y0, z0, x1, y1, z1, op, tg=None, body=None):
@@ -54,7 +55,8 @@ box("Screen window", 10.6, -8.25, IZF-0.5, 36.6, 8.25, ZF+1, "cut", ["Front"])
 c("solid.chamfer", edges=[[23.6, 8.25, r(ZF)]], distance="1.2 mm", body="Front", name="Window chamfer")
 # board seat pads (cover face rests on them), outside the window and keys
 for (x, y) in [(14, -10.3), (14, 10.3), (46, -10.3), (46, 10.3)]:
-    box("Board seat pad", x-1.5, y-1.5, 9.8, x+1.5, y+1.5, IZF+0.02, "join", ["Front"])
+    box("Board seat pad", x-1.5, y-1.5, 9.7,   # real screen face 9.7 (PCB back 3.4 + 6.3)
+        x+1.5, y+1.5, IZF+0.02, "join", ["Front"])
 # flexure keys (Scotty's sketch "New flextur cutouts", 21 Dec): slot midlines offset 0.3 each way.
 # L-shaped key: pad x 0.9..6.3 / y 6.9..12.1 over the button, arm y 3.63..6.9 back to a root at x ~ -4.4
 SW = 0.6
@@ -137,6 +139,9 @@ for s in (-1, 1):
     box(f"Hold-down rail {s}", 1.0, min(s*11.3, s*12.7), -0.02, 52.0, max(s*11.3, s*12.7), 3.4, "join", ["Hold-down"])
 for i, (x, y) in enumerate([p for p in HD if p[1] < 0], 1):
     c("solid.hole", position=[r(x), r(y), -2.0], diameter="screw_clear", depth="2 mm", direction=[0, 0, 1], name=f"Hold-down screw hole {i}")
+box("Hold-down thick section (USB end, -y)", -5.5, -13.0, -4.0, 3.0, -8.6, -1.98, "join", ["Hold-down"])
+cyl("Hold-down screw bulge", [-2.8, -11.4, -4.0], 4.0, 6.2, "join", ["Hold-down"])
+c("solid.hole", position=[-2.8, -11.4, -4.0], diameter="screw_clear", depth="4.1 mm", direction=[0, 0, 1], name="Hold-down screw hole 1 (through thick section)")
 for i, (xa, xb) in enumerate(((8.0, 20.0), (36.0, 48.0)), 1):
     box(f"Hold-down tongue {i}", xa, 12.98, -2.0, xb, IY+1.2, 0.0, "join", ["Hold-down"])
 # ---------- references: T096 envelope, PCB, cell
