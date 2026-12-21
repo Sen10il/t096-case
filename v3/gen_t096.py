@@ -10,7 +10,7 @@ IX0, IX1 = -8.5, 73.5;   # +2.5 height at the USB-C end (21 Dec note)
 IY = 13.7 + 1.25;   # case 2.5 mm wider (21 Dec); hold-down width unchanged
 IZB, IZF = -26.0, 10.3
 X0, X1, Y0, Y1, ZB, ZF = IX0-W, IX1+W, -IY-W, IY+W, IZB-BT, IZF+W
-TP = 0.0   # side taper removed (21 Dec, Scotty): straight sides
+TP = 0.75  # side taper: halfway between straight and the 1.5 mm taper (21 Dec, Scotty)
 CELL = dict(x0=0.5, x1=73.0, zc=-14.0, d=23.0)
 CS = [(-2.8, -9.4), (-2.8, 9.4)]   # case screws (back plate -> front)
 HD = [(-2.8, -10.4), (-2.8, 10.4), (57.5, -10.5), (57.5, 10.5)]
