@@ -125,8 +125,8 @@ c("solid.fillet", edges=[[r(X0), r(Y0+TP), r(zb)], [r(X0), r(Y1-TP), r(zb)], [r(
 c("solid.fillet", edges=[[r((X0+X1)/2), r(Y0+TP), r(ZB)]], radius="1.5 mm", body="Back", name="Back edge round")
 for s_ in (-1, 1):
     box(f"Hook riser {s_}", 61.6, min(s_*11.0, s_*14.0), IZB-0.02, 66.6, max(s_*11.0, s_*14.0), -17.8, "join", ["Back"])
-    # lip: 2 mm flat underside from the riser face, then rising at 25 deg to the tip (21 Dec)
-    _p = [[66.58, 22.3], [68.6, 22.3], [74.2, 19.689], [74.2, 17.8], [66.58, 17.8]]   # XZ plane: sketch y = -Z
+    # lip: 2 mm flat underside from the riser face, then rising at 15 deg to the tip (21 Dec)
+    _p = [[66.58, 22.3], [68.6, 22.3], [74.2, 20.799], [74.2, 17.8], [66.58, 17.8]]   # XZ plane: sketch y = -Z
     c("sketch.create", plane="XZ", name=f"Hook lip profile {s_}", offset=f"{11.0 if s_ > 0 else -14.0} mm")
     c("sketch.line", points=_p, closed=True)
     c("sketch.finish")
