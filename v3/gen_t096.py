@@ -6,9 +6,10 @@ import json
 r = lambda v: round(v, 3)
 W, BT, CLR = 2.5, 3.0, 0.5
 # envelope
-IX0, IX1 = -6.0, 73.5; IY = 13.7; IZB, IZF = -26.0, 10.3
+IX0, IX1 = -6.0, 73.5; IY = 13.7 + 1.25;   # case 2.5 mm wider (21 Dec); hold-down width unchanged
+IZB, IZF = -26.0, 10.3
 X0, X1, Y0, Y1, ZB, ZF = IX0-W, IX1+W, -IY-W, IY+W, IZB-BT, IZF+W
-TP = 1.5   # side taper: each side 1.5 mm in at the back rim (z -26)
+TP = 0.0   # side taper removed (21 Dec, Scotty): straight sides
 CELL = dict(x0=0.5, x1=73.0, zc=-14.0, d=23.0)
 CS = [(-2.8, -9.4), (-2.8, 9.4)]   # case screws (back plate -> front)
 HD = [(-2.8, -10.4), (-2.8, 10.4), (57.5, -10.5), (57.5, 10.5)]
@@ -34,14 +35,17 @@ c("sketch.create", plane="XY", name="Front outline", offset=f"{r(IZB)} mm")
 c("sketch.draw.dimensioned", command="sketch.rectangle.two_point", params={"p0": [r(X0), r(Y0)], "p1": [r(X1), r(Y1)]}, dimensions={"width": f"{r(X1-X0)} mm", "height": f"{r(Y1-Y0)} mm"}, locate=True)
 c("sketch.finish")
 c("solid.extrude", distance=f"{r(ZF-IZB)} mm", direction="positive", operation="new", body_name="Front", name="Front block")
-c("sketch.create", plane="YZ", name="Side taper", offset=f"{r(X0-1)} mm")
-c("sketch.line", points=[[r(Y1+0.01), 0.0], [r(Y1+0.01), r(IZB-0.01)], [r(Y1-TP), r(IZB-0.01)]], closed=True)
-c("sketch.line", points=[[r(Y0-0.01), 0.0], [r(Y0-0.01), r(IZB-0.01)], [r(Y0+TP), r(IZB-0.01)]], closed=True)
-c("sketch.finish")
-c("solid.extrude", distance=f"{r(X1-X0+2)} mm", direction="positive", operation="cut", name="Side taper")
+if TP > 0:
+    c("sketch.create", plane="YZ", name="Side taper", offset=f"{r(X0-1)} mm")
+    c("sketch.line", points=[[r(Y1+0.01), 0.0], [r(Y1+0.01), r(IZB-0.01)], [r(Y1-TP), r(IZB-0.01)]], closed=True)
+    c("sketch.line", points=[[r(Y0-0.01), 0.0], [r(Y0-0.01), r(IZB-0.01)], [r(Y0+TP), r(IZB-0.01)]], closed=True)
+    c("sketch.finish")
+    c("solid.extrude", distance=f"{r(X1-X0+2)} mm", direction="positive", operation="cut", name="Side taper")
 zt = (0.0+ZF)/2; zs = IZB/2
-c("solid.fillet", edges=[[r(X0), r(Y0), r(zt)], [r(X0), r(Y1), r(zt)], [r(X1), r(Y0), r(zt)], [r(X1), r(Y1), r(zt)],
-                         [r(X0), r(Y0+TP/2), r(zs)], [r(X0), r(Y1-TP/2), r(zs)], [r(X1), r(Y0+TP/2), r(zs)], [r(X1), r(Y1-TP/2), r(zs)]], radius="r_corner", name="Corner rounds")
+edges = [[r(X0), r(Y0), r(zt)], [r(X0), r(Y1), r(zt)], [r(X1), r(Y0), r(zt)], [r(X1), r(Y1), r(zt)]]
+if TP > 0:
+    edges += [[r(X0), r(Y0+TP/2), r(zs)], [r(X0), r(Y1-TP/2), r(zs)], [r(X1), r(Y0+TP/2), r(zs)], [r(X1), r(Y1-TP/2), r(zs)]]
+c("solid.fillet", edges=edges, radius="r_corner", name="Corner rounds")
 c("solid.fillet", edges=[[r((X0+X1)/2), r(Y0), r(ZF)]], radius="r_front", name="Front edge round")
 c("solid.shell", faces=[[r((X0+X1)/2), 0, r(IZB)]], thickness="wall", name="Front shell")
 # screen window (1.5 mm bigger than the glass) + outer chamfer
