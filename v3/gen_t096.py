@@ -125,7 +125,12 @@ c("solid.fillet", edges=[[r(X0), r(Y0+TP), r(zb)], [r(X0), r(Y1-TP), r(zb)], [r(
 c("solid.fillet", edges=[[r((X0+X1)/2), r(Y0+TP), r(ZB)]], radius="1.5 mm", body="Back", name="Back edge round")
 for s_ in (-1, 1):
     box(f"Hook riser {s_}", 61.6, min(s_*11.0, s_*14.0), IZB-0.02, 66.6, max(s_*11.0, s_*14.0), -17.8, "join", ["Back"])
-    box(f"Hook lip {s_}", 66.58, min(s_*11.0, s_*14.0), -22.3, IX1+0.7, max(s_*11.0, s_*14.0), -17.8, "join", ["Back"])
+    # lip: 2 mm flat underside from the riser face, then rising at 25 deg to the tip (21 Dec)
+    _p = [[66.58, 22.3], [68.6, 22.3], [74.2, 19.689], [74.2, 17.8], [66.58, 17.8]]   # XZ plane: sketch y = -Z
+    c("sketch.create", plane="XZ", name=f"Hook lip profile {s_}", offset=f"{11.0 if s_ > 0 else -14.0} mm")
+    c("sketch.line", points=_p, closed=True)
+    c("sketch.finish")
+    c("solid.extrude", sketch=f"Hook lip profile {s_}", distance="3 mm", direction="positive", operation="join", targets=["Back"], name=f"Hook lip {s_}")
 for i, (x, y) in enumerate(CS, 1):
     cyl(f"Back pad {i}", [x, y, IZB-0.02], 2.0, 5.2, "join", ["Back"])
     c("solid.hole", position=[r(x), r(y), r(ZB)], diameter="screw_clear", type="counterbore", cb_diameter="head_d", cb_depth="head_h + head_sub", direction=[0, 0, 1], depth=f"{r(BT+2.0)} mm", name=f"Case screw hole {i}")
