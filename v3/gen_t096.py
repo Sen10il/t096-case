@@ -114,7 +114,7 @@ for i, (xa, xb) in enumerate(((8.0, 20.0), (36.0, 48.0)), 1):
 # top-end retention: a ledge in each top corner (front shell) that the back plate's hook lies over, 6.5 mm overlap + 0.9 into the wall
 for s_ in (-1, 1):
     box(f"Hook ledge {s_}", 67.0, min(s_*8.8, s_*(IY+0.3)), IZB, IX1+0.02, max(s_*8.8, s_*(IY+0.3)), -22.5, "join", ["Front"])
-    box(f"Hook slot {s_}", IX1-1.2, min(s_*9.8, s_*12.6), -22.5, IX1+0.9, max(s_*9.8, s_*12.6), -20.3, "cut", ["Front"])
+    box(f"Hook slot {s_}", IX1-1.2, min(s_*9.8, s_*13.6), -22.5, IX1+0.9, max(s_*9.8, s_*13.6), -19.9, "cut", ["Front"])
 # ---------- BACK plate
 c("sketch.create", plane="XY", name="Back outline", offset=f"{r(ZB)} mm")
 c("sketch.draw.dimensioned", command="sketch.rectangle.two_point", params={"p0": [r(X0), r(Y0+TP)], "p1": [r(X1), r(Y1-TP)]}, dimensions={"width": f"{r(X1-X0)} mm", "height": f"{r(Y1-Y0-2*TP)} mm"}, locate=True)
@@ -124,11 +124,16 @@ zb = ZB + 1.5
 c("solid.fillet", edges=[[r(X0), r(Y0+TP), r(zb)], [r(X0), r(Y1-TP), r(zb)], [r(X1), r(Y0+TP), r(zb)], [r(X1), r(Y1-TP), r(zb)]], radius="r_corner", body="Back", name="Back corner rounds")
 c("solid.fillet", edges=[[r((X0+X1)/2), r(Y0+TP), r(ZB)]], radius="1.5 mm", body="Back", name="Back edge round")
 for s_ in (-1, 1):
-    box(f"Hook riser {s_}", 64.8, min(s_*10.0, s_*12.4), IZB-0.02, 66.6, max(s_*10.0, s_*12.4), -20.5, "join", ["Back"])
-    box(f"Hook lip {s_}", 66.58, min(s_*10.0, s_*12.4), -22.3, IX1+0.7, max(s_*10.0, s_*12.4), -20.5, "join", ["Back"])
+    box(f"Hook riser {s_}", 64.1, min(s_*10.0, s_*13.4), IZB-0.02, 66.6, max(s_*10.0, s_*13.4), -20.1, "join", ["Back"])
+    box(f"Hook lip {s_}", 66.58, min(s_*10.0, s_*13.4), -22.3, IX1+0.7, max(s_*10.0, s_*13.4), -20.1, "join", ["Back"])
 for i, (x, y) in enumerate(CS, 1):
     cyl(f"Back pad {i}", [x, y, IZB-0.02], 2.0, 5.2, "join", ["Back"])
     c("solid.hole", position=[r(x), r(y), r(ZB)], diameter="screw_clear", type="counterbore", cb_diameter="head_d", cb_depth="head_h + head_sub", direction=[0, 0, 1], depth=f"{r(BT+2.0)} mm", name=f"Case screw hole {i}")
+# locating lip (21 Dec): 1.2 wide, 2 tall, 0.2 inside the front shell's inner wall, sides + USB end (top end: hooks locate)
+box("Locating lip side +y", -6.8, 12.8, IZB-0.02, 64.12, 14.0, -24.0, "join", ["Back"])
+box("Locating lip side -y", -6.8, -14.0, IZB-0.02, 64.12, -12.8, -24.0, "join", ["Back"])
+box("Locating lip USB end", -8.3, -12.81, IZB-0.02, -7.1, 12.81, -24.0, "join", ["Back"])
+c("solid.chamfer", edges=[[30.0, 14.0, -24.0], [30.0, -14.0, -24.0], [-8.3, 0.0, -24.0]], distance="0.6 mm", body="Back", name="Locating lip lead-in")
 # cell cradles on the back plate
 for i, x in enumerate((15.0, 58.0), 1):
     box(f"Cell cradle {i}", x-1.5, -6.5, IZB-0.02, x+1.5, 6.5, IZB+5.0, "join", ["Back"])
