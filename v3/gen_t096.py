@@ -168,8 +168,18 @@ box("Hold-down clearance: 2P battery connector + wires", -5.6, 1.5, -2.1, 7.0, 9
 box("Hold-down clearance: UFL + SMA pigtail", 46.0, 1.5, -2.1, 60.1, 10.5, 0.1, "cut", ["Hold-down"])
 # lanyard tunnel round the top / +y side edge: solid block, bore along x from the top face, bore along y from the side face
 box("Lanyard block", 64.0, 7.5, 1.0, IX1+0.02, IY+0.02, IZF+0.02, "join", ["Front"])
-cyl("Lanyard bore top", [68.5, 9.5, 5.5], X1-68.5+1, "2.5 mm", "cut", ["Front"], axis="X")
-cyl("Lanyard bore side", [69.5, 8.25, 5.5], Y1-8.25+1, "2.5 mm", "cut", ["Front"], axis="Y")
+# lanyard channel (21 Dec, Scotty): Ø2 circle swept along a path parallel to the antenna (y 11.0),
+# a R4 bend, then out through the +y side; R1.5 rounds on both exits
+LY, LZ, LXB, LR = 10.85, 5.5, 68.5, 4.0   # 11.0 asked: R1.5 top-exit round then runs 0.05 into the R4 corner round, so 0.15 less
+c("sketch.create", plane="XY", name="Lanyard path", offset=f"{LZ} mm")
+c("sketch.line", points=[[r(X1+1.5), LY], [LXB, LY], [LXB, r(Y1+1.5)]], closed=False)
+c("sketch.fillet", point="l1.end", radius=f"{LR} mm")
+c("sketch.finish")
+c("sketch.create", plane="YZ", name="Lanyard profile", offset=f"{r(X1+1.5)} mm")
+c("sketch.draw.dimensioned", command="sketch.circle.center", params={"center": [LY, LZ], "radius": 1.0}, dimensions={"diameter": "2 mm"}, locate=True)
+c("sketch.finish")
+c("solid.sweep", sketch="Lanyard profile", path_sketch="Lanyard path", path=["l1", "a1", "l2"], operation="cut", targets=["Front"], name="Lanyard channel")
+c("solid.fillet", edges=[[r(X1), LY+1.0, LZ], [LXB+1.0, r(Y1), LZ]], radius="1.5 mm", body="Front", name="Lanyard exit rounds")
 for b, col in [("Front", "#2f3338"), ("Back", "#1d2024"), ("Hold-down", "#9bc53d"), ("REF PCB", "#1f7a45"), ("REF cover + OLED", "#2b4a8a"), ("REF 21700", "#3b6fb6"), ("REF USB-C", "#ff9f1c"), ("REF underside parts", "#777777")]:
     c("appearance.assign", bodies=[b], color=col)
 print(json.dumps({"commands": cmds}, indent=1))
