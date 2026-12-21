@@ -6,7 +6,8 @@ import json
 r = lambda v: round(v, 3)
 W, BT, CLR = 2.5, 3.0, 0.5
 # envelope
-IX0, IX1 = -6.0, 73.5; IY = 13.7 + 1.25;   # case 2.5 mm wider (21 Dec); hold-down width unchanged
+IX0, IX1 = -8.5, 73.5;   # +2.5 height at the USB-C end (21 Dec note)
+IY = 13.7 + 1.25;   # case 2.5 mm wider (21 Dec); hold-down width unchanged
 IZB, IZF = -26.0, 10.3
 X0, X1, Y0, Y1, ZB, ZF = IX0-W, IX1+W, -IY-W, IY+W, IZB-BT, IZF+W
 TP = 0.0   # side taper removed (21 Dec, Scotty): straight sides
@@ -54,14 +55,26 @@ c("solid.chamfer", edges=[[23.6, 8.25, r(ZF)]], distance="1.2 mm", body="Front",
 # board seat pads (cover face rests on them), outside the window and keys
 for (x, y) in [(14, -10.3), (14, 10.3), (46, -10.3), (46, 10.3)]:
     box("Board seat pad", x-1.5, y-1.5, 9.8, x+1.5, y+1.5, IZF+0.02, "join", ["Front"])
-# flexure keys: U-slots round a pad on an arm (root toward +x), wall thinned to 1.2 under pad+arm, nub to the button
+# flexure keys (Scotty's sketch "New flextur cutouts", 21 Dec): slot midlines offset 0.3 each way.
+# L-shaped key: pad x 0.9..6.3 / y 6.9..12.1 over the button, arm y 3.63..6.9 back to a root at x ~ -4.4
+SW = 0.6
+def slot(name, x0, y0, x1, y1):
+    h = SW/2
+    box(name, min(x0, x1)-h, min(y0, y1)-h, IZF-1, max(x0, x1)+h, max(y0, y1)+h, ZF+1, "cut", ["Front"])
 for s in (-1, 1):
-    yi, yo = sorted((s*6.9, s*12.7)); pin, pout = sorted((s*7.5, s*12.1))
-    box(f"Key slot end {s}", 0.3, yi, IZF-1, 0.9, yo, ZF+1, "cut", ["Front"])
-    box(f"Key slot outer {s}", 0.3, (s*12.1 if s > 0 else s*12.7), IZF-1, 9.5, (s*12.7 if s > 0 else s*12.1), ZF+1, "cut", ["Front"])
-    box(f"Key slot inner {s}", 0.3, (s*6.9 if s > 0 else s*7.5), IZF-1, 9.5, (s*7.5 if s > 0 else s*6.9), ZF+1, "cut", ["Front"])
-    box(f"Key thinning {s}", 0.9, pin, IZF-0.01, 9.5, pout, ZF-1.2, "cut", ["Front"])
+    k = "AB"[s > 0]
+    slot(f"Key {k} slot arm top", -4.31, s*6.9, 0.9, s*6.9)
+    slot(f"Key {k} slot pad inner", 0.9, s*6.9, 0.9, s*12.1)
+    slot(f"Key {k} slot pad outer", 0.9, s*12.1, 6.3, s*12.1)
+    slot(f"Key {k} slot pad end", 6.3, s*3.63, 6.3, s*12.1)
+    slot(f"Key {k} slot arm bottom", -4.5, s*3.63, 6.3, s*3.63)
+    box(f"Key {k} thinning pad", 0.9, min(s*6.9, s*12.1), IZF-0.01, 6.3, max(s*6.9, s*12.1), ZF-1.2, "cut", ["Front"])
+    box(f"Key {k} thinning arm", -4.4, min(s*3.63, s*6.9), IZF-0.01, 6.3, max(s*3.63, s*6.9), ZF-1.2, "cut", ["Front"])
     cyl(f"Key nub {s}", [3.2, s*9.8, 10.0], ZF-1.2-10.0+0.02, 2.5, "join", ["Front"])
+# board locating ribs (21 Dec note): 2.5 tall from the front inner face, beside the cover's long edges (cover y +-12.2)
+for s in (-1, 1):
+    for i, (xa, xb) in enumerate(((16.0, 24.0), (38.0, 44.0)), 1):
+        box(f"Board locating rib {'AB'[s>0]}{i}", xa, min(s*12.45, s*(IY+0.02)), IZF-2.5, xb, max(s*12.45, s*(IY+0.02)), IZF+0.02, "join", ["Front"])
 # USB-C: rounded (stadium) overmold pocket 13.5 x 7.5 from the outside, deep enough that the plug seats fully
 # (the receptacle mouth is at x -0.8, 7.7 mm inside the bottom face; plug shell ~6.6 long)
 c("sketch.create", plane="YZ", name="USB-C overmold pocket", offset=f"{r(X0-0.5)} mm")
@@ -151,7 +164,8 @@ c("sketch.line", points=[[r(a), r(b)] for a, b in pts], closed=True)
 c("sketch.finish")
 c("solid.extrude", distance="60 mm", direction="positive", operation="new", body_name="REF protection PCB", name="REF protection PCB")
 c("appearance.assign", bodies=["REF protection PCB"], color="#1f7a45")
-box("Wire notch (2 x Ø1.5)", -5.6, 3.0, -2.1, -0.4, 7.0, 0.1, "cut", ["Hold-down"])
+box("Hold-down clearance: 2P battery connector + wires", -5.6, 1.5, -2.1, 7.0, 9.5, 0.1, "cut", ["Hold-down"])
+box("Hold-down clearance: UFL + SMA pigtail", 46.0, 1.5, -2.1, 60.1, 10.5, 0.1, "cut", ["Hold-down"])
 # lanyard tunnel round the top / +y side edge: solid block, bore along x from the top face, bore along y from the side face
 box("Lanyard block", 64.0, 7.5, 1.0, IX1+0.02, IY+0.02, IZF+0.02, "join", ["Front"])
 cyl("Lanyard bore top", [68.5, 9.5, 5.5], X1-68.5+1, "2.5 mm", "cut", ["Front"], axis="X")
