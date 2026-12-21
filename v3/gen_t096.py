@@ -87,12 +87,14 @@ c("sketch.finish")
 c("solid.extrude", distance=f"{r(-1.3-(X0-0.5))} mm", direction="positive", operation="cut", name="USB-C overmold pocket")
 # SMA: boss on the inner top wall, anti-rotation hex pocket, hole, outside nut recess
 SZ = 3.2   # lowered (21 Dec): lowest the 10.4 hex boss allows over the cell's top end
-box("SMA boss", IX1-3, -5.2, SZ-5.2, IX1+0.02, 5.2, SZ+5.2, "join", ["Front"])
-c("sketch.create", plane="YZ", name="SMA hex", offset=f"{r(IX1-3)} mm")
+SB = IZF - SZ   # half size: +Z face meets the front wall inner face (21 Dec)
+SD = 5.0        # boss depth into the case
+box("SMA boss", IX1-SD, -SB, SZ-SB, IX1+0.02, SB, IZF+0.02, "join", ["Front"])
+c("sketch.create", plane="YZ", name="SMA hex", offset=f"{r(IX1-SD)} mm")
 c("sketch.draw.dimensioned", command="sketch.polygon.circumscribed", params={"center": [0, SZ], "radius": 4.1, "sides": 6, "angle": 0}, dimensions={"radius": "sma_af/2"}, locate=True)
 c("sketch.finish")
 c("solid.extrude", distance="sma_hex_t", direction="positive", operation="cut", name="SMA hex pocket")
-cyl("SMA hole", [IX1-4, 0, SZ], W+6, "sma_hole", "cut", ["Front"], axis="X")
+cyl("SMA hole", [IX1-SD-1, 0, SZ], W+SD+3, "sma_hole", "cut", ["Front"], axis="X")
 cyl("SMA nut recess", [X1-2.0, 0, SZ], 3.0, 12.0, "cut", ["Front"], axis="X")
 # hold-down bosses (front inner wall down to the frame face z 0), pilots
 def corner_boss(name, x, y, rr, z0, z1, to_end):
@@ -222,7 +224,23 @@ F("Hook back top round", [[61.6, 12.5, -17.8 - G], [61.6, -12.5, -17.8 - G]], "1
 F("Hook outer top round", [[68.0, 14.0, -17.8 - G], [68.0, -14.0, -17.8 - G]], "1 mm", "Back", False)
 F("Hold-down rail rounds (Scotty Fillet2)", [[26.5, 11.3, 0.0], [26.5, -11.3, 0.0]], "2 mm", "Hold-down", overflow="keep_edges", turn="auto")
 # 45 deg print chamfer under the back-panel screw bosses (they overhang when the front prints screen-down)
-c("solid.chamfer", edges=[[-5.0, 6.4, IZB + 9.0], [-5.0, -6.4, IZB + 9.0]], distance="3 mm", body="Front", name="Back-screw boss print chamfer")
+ZU = IZB + 9.0      # underside of the back-screw bosses
+for i, (cx, cy) in enumerate(CS, 1):
+    sy = 1 if cy > 0 else -1; rr = 3.0; xw = IX0 - 0.3; yw = IY + 0.3
+    yf = cy - sy*rr            # free edge along x (y = +-6.4)
+    xf = cx + rr               # free edge along y (x = 0.2)
+    # wedge A: under the free edge x = xf, slope 45 deg to the end wall, from y = cy to the side wall
+    c("sketch.create", plane="XZ", name=f"Boss taper A {i}", offset=f"{r(min(cy, sy*yw))} mm")
+    c("sketch.line", points=[[r(xf), r(-ZU)], [r(xw), r(-ZU)], [r(xw), r(-(ZU + (xf - xw)))]], closed=True)
+    c("sketch.finish")
+    c("solid.extrude", sketch=f"Boss taper A {i}", distance=f"{r(abs(yw - abs(cy)))} mm", direction="positive", operation="join", targets=["Front"], name=f"Boss print taper A {i}")
+    # wedge B: under the free edge y = yf, slope 45 deg to the side wall, from the end wall to x = cx
+    c("sketch.create", plane="YZ", name=f"Boss taper B {i}", offset=f"{r(xw)} mm")
+    c("sketch.line", points=[[r(yf), r(ZU)], [r(sy*yw), r(ZU)], [r(sy*yw), r(ZU + abs(sy*yw - yf))]], closed=True)
+    c("sketch.finish")
+    c("solid.extrude", sketch=f"Boss taper B {i}", distance=f"{r(cx - xw)} mm", direction="positive", operation="join", targets=["Front"], name=f"Boss print taper B {i}")
+    # cone under the rounded corner (45 deg)
+    c("solid.cone", radius=f"{rr} mm", top_radius="0.001 mm", height=f"{rr} mm", base=[r(cx), r(cy), r(ZU - 0.01)], operation="join", targets=["Front"], name=f"Boss print taper cone {i}")
 for b, col in [("Front", "#2f3338"), ("Back", "#1d2024"), ("Hold-down", "#9bc53d"), ("REF 21700", "#3b6fb6")] + ([] if __import__("os").environ.get("NO_BOARD_REF") else [("REF PCB", "#1f7a45"), ("REF cover + OLED", "#2b4a8a"), ("REF USB-C", "#ff9f1c"), ("REF underside parts", "#777777")]):
     c("appearance.assign", bodies=[b], color=col)
 print(json.dumps({"commands": cmds}, indent=1))
