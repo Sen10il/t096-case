@@ -14,7 +14,7 @@ TP = 0.75  # side taper: halfway between straight and the 1.5 mm taper (21 Dec, 
 CELL = dict(x0=0.5, x1=73.0, zc=-14.0, d=23.0)
 CS = [(-2.8, -9.4), (-2.8, 9.4)]   # case screws (back plate -> front)
 HD = [(-2.8, -11.4), (-2.8, 10.4),   # -y USB-end screw moved 1 mm out (21 Dec)
-      (57.5, -10.5), (57.5, 10.5)]
+      (57.5, -11.5), (57.5, 10.5)]   # antenna-end -y screw 1 mm out (21 Dec)
 cmds = []
 def c(cmd, **kw): cmds.append({"command": cmd, "params": kw})
 def box(name, x0, y0, z0, x1, y1, z1, op, tg=None, body=None):
@@ -84,14 +84,14 @@ c("sketch.slot.overall", p0=[-6.75, 6.25], p1=[6.75, 6.25], width=7.5)
 c("sketch.finish")
 c("solid.extrude", distance=f"{r(-1.3-(X0-0.5))} mm", direction="positive", operation="cut", name="USB-C overmold pocket")
 # SMA: boss on the inner top wall, anti-rotation hex pocket, hole, outside nut recess
-SZ = 4.9
+SZ = 3.2   # lowered (21 Dec): lowest the 10.4 hex boss allows over the cell's top end
 box("SMA boss", IX1-3, -5.2, SZ-5.2, IX1+0.02, 5.2, SZ+5.2, "join", ["Front"])
 c("sketch.create", plane="YZ", name="SMA hex", offset=f"{r(IX1-3)} mm")
 c("sketch.draw.dimensioned", command="sketch.polygon.circumscribed", params={"center": [0, SZ], "radius": 4.1, "sides": 6, "angle": 0}, dimensions={"radius": "sma_af/2"}, locate=True)
 c("sketch.finish")
 c("solid.extrude", distance="sma_hex_t", direction="positive", operation="cut", name="SMA hex pocket")
 cyl("SMA hole", [IX1-4, 0, SZ], W+6, "sma_hole", "cut", ["Front"], axis="X")
-cyl("SMA nut recess", [X1-2.0, 0, SZ], 3.0, 11.0, "cut", ["Front"], axis="X")
+cyl("SMA nut recess", [X1-2.0, 0, SZ], 3.0, 12.0, "cut", ["Front"], axis="X")
 # hold-down bosses (front inner wall down to the frame face z 0), pilots
 def corner_boss(name, x, y, rr, z0, z1, to_end):
     sy = 1 if y > 0 else -1
@@ -113,8 +113,8 @@ for i, (xa, xb) in enumerate(((8.0, 20.0), (36.0, 48.0)), 1):
     box(f"Hold-down tongue slot {i}", xa-0.3, IY-0.4, -2.3, xb+0.3, IY+1.5, 0.3, "cut", ["Front"])
 # top-end retention: a ledge in each top corner (front shell) that the back plate's hook lies over, 6.5 mm overlap + 0.9 into the wall
 for s_ in (-1, 1):
-    box(f"Hook ledge {s_}", 67.0, min(s_*8.8, s_*(IY+0.3)), IZB, IX1+0.02, max(s_*8.8, s_*(IY+0.3)), -24.0, "join", ["Front"])
-    box(f"Hook slot {s_}", IX1-1.2, min(s_*8.8, s_*12.3), -24.0, IX1+0.9, max(s_*8.8, s_*12.3), -21.8, "cut", ["Front"])
+    box(f"Hook ledge {s_}", 67.0, min(s_*8.8, s_*(IY+0.3)), IZB, IX1+0.02, max(s_*8.8, s_*(IY+0.3)), -22.5, "join", ["Front"])
+    box(f"Hook slot {s_}", IX1-1.2, min(s_*9.8, s_*12.6), -22.5, IX1+0.9, max(s_*9.8, s_*12.6), -20.3, "cut", ["Front"])
 # ---------- BACK plate
 c("sketch.create", plane="XY", name="Back outline", offset=f"{r(ZB)} mm")
 c("sketch.draw.dimensioned", command="sketch.rectangle.two_point", params={"p0": [r(X0), r(Y0+TP)], "p1": [r(X1), r(Y1-TP)]}, dimensions={"width": f"{r(X1-X0)} mm", "height": f"{r(Y1-Y0-2*TP)} mm"}, locate=True)
@@ -124,8 +124,8 @@ zb = ZB + 1.5
 c("solid.fillet", edges=[[r(X0), r(Y0+TP), r(zb)], [r(X0), r(Y1-TP), r(zb)], [r(X1), r(Y0+TP), r(zb)], [r(X1), r(Y1-TP), r(zb)]], radius="r_corner", body="Back", name="Back corner rounds")
 c("solid.fillet", edges=[[r((X0+X1)/2), r(Y0+TP), r(ZB)]], radius="1.5 mm", body="Back", name="Back edge round")
 for s_ in (-1, 1):
-    box(f"Hook riser {s_}", 64.8, min(s_*9.0, s_*12.0), IZB-0.02, 66.6, max(s_*9.0, s_*12.0), -22.0, "join", ["Back"])
-    box(f"Hook lip {s_}", 66.58, min(s_*9.0, s_*12.0), -23.8, IX1+0.7, max(s_*9.0, s_*12.0), -22.0, "join", ["Back"])
+    box(f"Hook riser {s_}", 64.8, min(s_*10.0, s_*12.4), IZB-0.02, 66.6, max(s_*10.0, s_*12.4), -20.5, "join", ["Back"])
+    box(f"Hook lip {s_}", 66.58, min(s_*10.0, s_*12.4), -22.3, IX1+0.7, max(s_*10.0, s_*12.4), -20.5, "join", ["Back"])
 for i, (x, y) in enumerate(CS, 1):
     cyl(f"Back pad {i}", [x, y, IZB-0.02], 2.0, 5.2, "join", ["Back"])
     c("solid.hole", position=[r(x), r(y), r(ZB)], diameter="screw_clear", type="counterbore", cb_diameter="head_d", cb_depth="head_h + head_sub", direction=[0, 0, 1], depth=f"{r(BT+2.0)} mm", name=f"Case screw hole {i}")
@@ -141,6 +141,9 @@ for i, (x, y) in enumerate([p for p in HD if p[1] < 0], 1):
     c("solid.hole", position=[r(x), r(y), -2.0], diameter="screw_clear", depth="2 mm", direction=[0, 0, 1], name=f"Hold-down screw hole {i}")
 box("Hold-down thick section (USB end, -y)", -5.5, -13.0, -4.0, 3.0, -8.6, -1.98, "join", ["Hold-down"])
 cyl("Hold-down screw bulge", [-2.8, -11.4, -4.0], 4.0, 6.2, "join", ["Hold-down"])
+box("Hold-down thick section (antenna end, -y)", 52.0, -13.0, -4.0, 60.0, -8.6, -1.98, "join", ["Hold-down"])
+cyl("Hold-down screw bulge (antenna end)", [57.5, -11.5, -4.0], 4.0, 6.2, "join", ["Hold-down"])
+c("solid.hole", position=[57.5, -11.5, -4.0], diameter="screw_clear", depth="4.1 mm", direction=[0, 0, 1], name="Hold-down screw hole 2 (through thick section)")
 c("solid.hole", position=[-2.8, -11.4, -4.0], diameter="screw_clear", depth="4.1 mm", direction=[0, 0, 1], name="Hold-down screw hole 1 (through thick section)")
 for i, (xa, xb) in enumerate(((8.0, 20.0), (36.0, 48.0)), 1):
     box(f"Hold-down tongue {i}", xa, 12.98, -2.0, xb, IY+1.2, 0.0, "join", ["Hold-down"])
