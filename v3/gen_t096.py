@@ -74,7 +74,7 @@ for s in (-1, 1):
 # board locating ribs (21 Dec note): 2.5 tall from the front inner face, beside the cover's long edges (cover y +-12.2)
 for s in (-1, 1):
     for i, (xa, xb) in enumerate(((16.0, 24.0), (38.0, 44.0)), 1):
-        box(f"Board locating rib {'AB'[s>0]}{i}", xa, min(s*12.45, s*(IY+0.02)), IZF-2.5, xb, max(s*12.45, s*(IY+0.02)), IZF+0.02, "join", ["Front"])
+        box(f"Board locating rib {'AB'[s>0]}{i}", xa, min(s*12.85, s*(IY+0.02)), IZF-2.5, xb, max(s*12.85, s*(IY+0.02)), IZF+0.02, "join", ["Front"])
 # USB-C: rounded (stadium) overmold pocket 13.5 x 7.5 from the outside, deep enough that the plug seats fully
 # (the receptacle mouth is at x -0.8, 7.7 mm inside the bottom face; plug shell ~6.6 long)
 c("sketch.create", plane="YZ", name="USB-C overmold pocket", offset=f"{r(X0-0.5)} mm")
@@ -164,8 +164,8 @@ c("sketch.line", points=[[r(a), r(b)] for a, b in pts], closed=True)
 c("sketch.finish")
 c("solid.extrude", distance="60 mm", direction="positive", operation="new", body_name="REF protection PCB", name="REF protection PCB")
 c("appearance.assign", bodies=["REF protection PCB"], color="#1f7a45")
-box("Hold-down clearance: 2P battery connector + wires", -5.6, 1.5, -2.1, 7.0, 9.5, 0.1, "cut", ["Hold-down"])
-box("Hold-down clearance: UFL + SMA pigtail", 46.0, 1.5, -2.1, 60.1, 10.5, 0.1, "cut", ["Hold-down"])
+box("Hold-down clearance: 2P battery connectors + wires", -5.6, -8.6, -2.1, 7.0, 9.5, 0.1, "cut", ["Hold-down"])
+box("Hold-down clearance: UFLs + SMA pigtail", 46.0, -8.6, -2.1, 60.1, 10.5, 0.1, "cut", ["Hold-down"])
 # lanyard tunnel round the top / +y side edge: solid block, bore along x from the top face, bore along y from the side face
 box("Lanyard block", 64.0, 7.5, 1.0, IX1+0.02, IY+0.02, IZF+0.02, "join", ["Front"])
 # lanyard channel (21 Dec, Scotty): Ø2 circle swept along a path parallel to the antenna (y 11.0),
