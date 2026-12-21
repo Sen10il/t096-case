@@ -8,10 +8,11 @@ W, BT, CLR = 2.5, 3.0, 0.5
 # envelope
 IX0, IX1 = -8.5, 73.5;   # +2.5 height at the USB-C end (21 Dec note)
 IY = 13.7 + 1.25;   # case 2.5 mm wider (21 Dec); hold-down width unchanged
-IZB, IZF = -26.0, 10.3
+G = 3.0   # extra space between the hold-down and the cell (21 Dec): everything behind the hold-down moves back
+IZB, IZF = -26.0 - G, 10.3
 X0, X1, Y0, Y1, ZB, ZF = IX0-W, IX1+W, -IY-W, IY+W, IZB-BT, IZF+W
 TP = 0.75  # side taper: halfway between straight and the 1.5 mm taper (21 Dec, Scotty)
-CELL = dict(x0=0.5, x1=73.0, zc=-14.0, d=23.0)
+CELL = dict(x0=0.5, x1=73.0, zc=-14.0 - G, d=23.0)
 CS = [(-2.8, -9.4), (-2.8, 9.4)]   # case screws (back plate -> front)
 HD = [(-2.8, -11.4), (-2.8, 10.4),   # -y USB-end screw moved 1 mm out (21 Dec)
       (57.5, -11.5), (57.5, 10.5)]   # antenna-end -y screw 1 mm out (21 Dec)
@@ -30,7 +31,7 @@ def cyl(name, base, h, d, op, tg=None, axis=None, body=None):
     c("solid.cylinder", **kw)
 for n, v in [("wall", "2.5 mm"), ("back_t", "3 mm"), ("r_corner", "4 mm"), ("r_front", "2.5 mm"), ("screw_pilot", "2.2 mm"),
              ("screw_clear", "2.8 mm"), ("head_d", "5.6 mm"), ("head_h", "1.7 mm"), ("head_sub", "1 mm"), ("sma_hole", "6.5 mm"),
-             ("sma_af", "8.2 mm"), ("sma_hex_t", "2.2 mm"), ("ins_hole", "5.6 mm"), ("ins_l", "4 mm"), ("m4_clear", "4.3 mm"), ("key_slot", "0.6 mm")]:
+             ("sma_af", "8.2 mm"), ("sma_hex_t", "2.2 mm"), ("ins_hole", "5.6 mm"), ("ins_l", "4 mm"), ("m4_clear", "4.3 mm"), ("key_slot", "0.6 mm"), ("hook_angle", "15 deg"), ("hook_flat", "2 mm")]:
     c("parameters.add", name=n, expression=v)
 # ---------- FRONT shell (dish)
 c("sketch.create", plane="XY", name="Front outline", offset=f"{r(IZB)} mm")
@@ -52,6 +53,7 @@ c("solid.fillet", edges=[[r((X0+X1)/2), r(Y0), r(ZF)]], radius="r_front", name="
 c("solid.shell", faces=[[r((X0+X1)/2), 0, r(IZB)]], thickness="wall", name="Front shell")
 # screen window (1.5 mm bigger than the glass) + outer chamfer
 box("Screen window", 10.6, -8.25, IZF-0.5, 36.6, 8.25, ZF+1, "cut", ["Front"])
+c("solid.fillet", edges=[[10.6, 8.25, 11.55], [10.6, -8.25, 11.55], [36.6, -8.25, 11.55], [36.6, 8.25, 11.55]], radius="3 mm", body="Front", name="Window corner rounds (Scotty Fillet1)")
 c("solid.chamfer", edges=[[23.6, 8.25, r(ZF)]], distance="1.2 mm", body="Front", name="Window chamfer")
 # board seat pads (cover face rests on them), outside the window and keys
 for (x, y) in [(14, -10.3), (14, 10.3), (46, -10.3), (46, 10.3)]:
@@ -113,8 +115,8 @@ for i, (xa, xb) in enumerate(((8.0, 20.0), (36.0, 48.0)), 1):
     box(f"Hold-down tongue slot {i}", xa-0.3, IY-0.4, -2.3, xb+0.3, IY+1.5, 0.3, "cut", ["Front"])
 # top-end retention: a ledge in each top corner (front shell) that the back plate's hook lies over, 6.5 mm overlap + 0.9 into the wall
 for s_ in (-1, 1):
-    box(f"Hook ledge {s_}", 67.0, min(s_*8.8, s_*(IY+0.3)), IZB, IX1+0.02, max(s_*8.8, s_*(IY+0.3)), -22.5, "join", ["Front"])
-    box(f"Hook slot {s_}", IX1-1.2, min(s_*10.8, s_*14.2), -22.5, IX1+0.9, max(s_*10.8, s_*14.2), -17.6, "cut", ["Front"])
+    box(f"Hook ledge {s_}", 67.0, min(s_*8.8, s_*(IY+0.3)), IZB, IX1+0.02, max(s_*8.8, s_*(IY+0.3)), -22.5 - G, "join", ["Front"])
+    box(f"Hook slot {s_}", IX1-1.2, min(s_*10.8, s_*14.2), -22.5 - G, IX1+0.9, max(s_*10.8, s_*14.2), -17.6 - G, "cut", ["Front"])
 # ---------- BACK plate
 c("sketch.create", plane="XY", name="Back outline", offset=f"{r(ZB)} mm")
 c("sketch.draw.dimensioned", command="sketch.rectangle.two_point", params={"p0": [r(X0), r(Y0+TP)], "p1": [r(X1), r(Y1-TP)]}, dimensions={"width": f"{r(X1-X0)} mm", "height": f"{r(Y1-Y0-2*TP)} mm"}, locate=True)
@@ -124,26 +126,33 @@ zb = ZB + 1.5
 c("solid.fillet", edges=[[r(X0), r(Y0+TP), r(zb)], [r(X0), r(Y1-TP), r(zb)], [r(X1), r(Y0+TP), r(zb)], [r(X1), r(Y1-TP), r(zb)]], radius="r_corner", body="Back", name="Back corner rounds")
 c("solid.fillet", edges=[[r((X0+X1)/2), r(Y0+TP), r(ZB)]], radius="1.5 mm", body="Back", name="Back edge round")
 for s_ in (-1, 1):
-    box(f"Hook riser {s_}", 61.6, min(s_*11.0, s_*14.0), IZB-0.02, 66.6, max(s_*11.0, s_*14.0), -17.8, "join", ["Back"])
+    box(f"Hook riser {s_}", 61.6, min(s_*11.0, s_*14.0), IZB-0.02, 66.6, max(s_*11.0, s_*14.0), -17.8 - G, "join", ["Back"])
     # lip: 2 mm flat underside from the riser face, then rising at 15 deg to the tip (21 Dec)
-    _p = [[66.58, 22.3], [68.6, 22.3], [74.2, 20.799], [74.2, 17.8], [66.58, 17.8]]   # XZ plane: sketch y = -Z
+    _p = [[66.58, 22.3 + G], [68.6, 22.3 + G], [74.2, 20.799 + G], [74.2, 17.8 + G], [66.58, 17.8 + G]]   # XZ plane: sketch y = -Z
     c("sketch.create", plane="XZ", name=f"Hook lip profile {s_}", offset=f"{11.0 if s_ > 0 else -14.0} mm")
     c("sketch.line", points=_p, closed=True)
+    _sk = f"Hook lip profile {s_}"
+    for _cid, _l in (("sketch.constraint.horizontal", "l1"), ("sketch.constraint.horizontal", "l4"), ("sketch.constraint.vertical", "l3"), ("sketch.constraint.vertical", "l5")):
+        c(_cid, line=_l, sketch=_sk)
+    for _e, _t, _v in ((["origin", "l1.start"], "horizontal", "66.58"), (["origin", "l1.start"], "vertical", f"{22.3 + G}"),
+                       (["l1"], "distance", "hook_flat + 0.02 mm"), (["l1", "l2"], "angle", "hook_angle"),
+                       (["origin", "l3.end"], "horizontal", "74.2"), (["origin", "l4.end"], "vertical", f"{17.8 + G}")):
+        c("sketch.dimension", entities=_e, type=_t, value=_v, sketch=_sk)
     c("sketch.finish")
     c("solid.extrude", sketch=f"Hook lip profile {s_}", distance="3 mm", direction="positive", operation="join", targets=["Back"], name=f"Hook lip {s_}")
 for i, (x, y) in enumerate(CS, 1):
     cyl(f"Back pad {i}", [x, y, IZB-0.02], 2.0, 5.2, "join", ["Back"])
     c("solid.hole", position=[r(x), r(y), r(ZB)], diameter="screw_clear", type="counterbore", cb_diameter="head_d", cb_depth="head_h + head_sub", direction=[0, 0, 1], depth=f"{r(BT+2.0)} mm", name=f"Case screw hole {i}")
 # locating lip (21 Dec): 1.2 wide, 2 tall, 0.2 inside the front shell's inner wall, sides + USB end (top end: hooks locate)
-box("Locating lip side +y", -6.8, 12.8, IZB-0.02, 63.1, 14.0, -24.0, "join", ["Back"])
-box("Locating lip side -y", -6.8, -14.0, IZB-0.02, 63.1, -12.8, -24.0, "join", ["Back"])
+box("Locating lip side +y", -6.8, 12.8, IZB-0.02, 63.1, 14.0, -24.0 - G, "join", ["Back"])
+box("Locating lip side -y", -6.8, -14.0, IZB-0.02, 63.1, -12.8, -24.0 - G, "join", ["Back"])
 c("sketch.create", plane="XY", name="Lip taper sketch", offset=f"{r(IZB-0.02)} mm")
 c("sketch.line", points=[[40.0, 12.8], [63.1, 11.0], [63.1, 14.0], [40.0, 14.0]], closed=True)
 c("sketch.line", points=[[40.0, -12.8], [63.1, -11.0], [63.1, -14.0], [40.0, -14.0]], closed=True)
 c("sketch.finish")
 c("solid.extrude", sketch="Lip taper sketch", distance="2.02 mm", direction="positive", operation="join", targets=["Back"], name="Lip taper")
-box("Locating lip USB end", -8.3, -12.8, IZB-0.02, -7.1, 12.8, -24.0, "join", ["Back"])
-c("solid.chamfer", edges=[[30.0, 14.0, -24.0], [30.0, -14.0, -24.0], [-8.3, 0.0, -24.0]], distance="0.6 mm", body="Back", name="Locating lip lead-in")
+box("Locating lip USB end", -8.3, -12.8, IZB-0.02, -7.1, 12.8, -24.0 - G, "join", ["Back"])
+c("solid.chamfer", edges=[[20.0, 14.0, -24.0 - G], [20.0, -14.0, -24.0 - G], [-8.3, 0.0, -24.0 - G]], distance="0.6 mm", body="Back", name="Locating lip lead-in")
 # cell cradles on the back plate
 for i, x in enumerate((15.0, 58.0), 1):
     box(f"Cell cradle {i}", x-1.5, -6.5, IZB-0.02, x+1.5, 6.5, IZB+5.0, "join", ["Back"])
@@ -163,10 +172,11 @@ c("solid.hole", position=[-2.8, -11.4, -4.0], diameter="screw_clear", depth="4.1
 for i, (xa, xb) in enumerate(((8.0, 20.0), (36.0, 48.0)), 1):
     box(f"Hold-down tongue {i}", xa, 12.98, -2.0, xb, IY+1.2, 0.0, "join", ["Hold-down"])
 # ---------- references: T096 envelope, PCB, cell
-box("REF T096 board", 0, -12.7, 3.4, 53, 12.7, 5.0, "new", body="REF PCB")
-box("REF T096 cover", 0.5, -12.2, 5.0, 52.5, 12.2, 9.8, "new", body="REF cover + OLED")
-box("REF T096 underside parts", 3, -10.5, 0.6, 50, 10.5, 3.4, "new", body="REF underside parts")
-box("REF USB-C", -0.8, -4.5, 4.3, 7.0, 4.5, 8.2, "new", body="REF USB-C")
+if not __import__("os").environ.get("NO_BOARD_REF"):
+  box("REF T096 board", 0, -12.7, 3.4, 53, 12.7, 5.0, "new", body="REF PCB")
+  box("REF T096 cover", 0.5, -12.2, 5.0, 52.5, 12.2, 9.8, "new", body="REF cover + OLED")
+  box("REF T096 underside parts", 3, -10.5, 0.6, 50, 10.5, 3.4, "new", body="REF underside parts")
+  box("REF USB-C", -0.8, -4.5, 4.3, 7.0, 4.5, 8.2, "new", body="REF USB-C")
 cyl("REF cell", [CELL["x0"], 0, CELL["zc"]], CELL["x1"]-CELL["x0"], CELL["d"], "new", axis="X", body="REF 21700")
 
 # ---------- outside features (RAK 1W V3 family): side grip grooves on the front band, back label recess
@@ -203,7 +213,17 @@ c("sketch.draw.dimensioned", command="sketch.circle.center", params={"center": [
 c("sketch.finish")
 c("solid.sweep", sketch="Lanyard profile", path_sketch="Lanyard path", path=["l1", "a1", "l2"], operation="cut", targets=["Front"], name="Lanyard channel")
 c("solid.fillet", edges=[[r(X1), LY+1.0, LZ], [LXB+1.0, r(Y1), LZ]], radius="1.5 mm", body="Front", name="Lanyard exit rounds")
-for b, col in [("Front", "#2f3338"), ("Back", "#1d2024"), ("Hold-down", "#9bc53d"), ("REF PCB", "#1f7a45"), ("REF cover + OLED", "#2b4a8a"), ("REF 21700", "#3b6fb6"), ("REF USB-C", "#ff9f1c"), ("REF underside parts", "#777777")]:
+
+# ---------- rounds + print chamfers (21 Dec; built live on Scotty's PC first)
+F = lambda nm, e, rad, body, tc=True, **kw: c("solid.fillet", edges=e, radius=rad, body=body, name=nm, **({} if tc else {"tangent_chain": False}), **kw)
+F("Hook ledge rounds", [[70.0, 8.8, -22.5 - G], [70.0, -8.8, -22.5 - G], [67.0, 11.5, -22.5 - G], [67.0, -11.5, -22.5 - G], [67.0, 8.8, -24.25 - G], [67.0, -8.8, -24.25 - G]], "1 mm", "Front")
+F("Hook root rounds", [[63.1, 12.5, -24.0 - G], [63.1, -12.5, -24.0 - G]], "1.5 mm", "Back")
+F("Hook back top round", [[61.6, 12.5, -17.8 - G], [61.6, -12.5, -17.8 - G]], "1 mm", "Back", False)
+F("Hook outer top round", [[68.0, 14.0, -17.8 - G], [68.0, -14.0, -17.8 - G]], "1 mm", "Back", False)
+F("Hold-down rail rounds (Scotty Fillet2)", [[26.5, 11.3, 0.0], [26.5, -11.3, 0.0]], "2 mm", "Hold-down", overflow="keep_edges", turn="auto")
+# 45 deg print chamfer under the back-panel screw bosses (they overhang when the front prints screen-down)
+c("solid.chamfer", edges=[[-5.0, 6.4, IZB + 9.0], [-5.0, -6.4, IZB + 9.0]], distance="3 mm", body="Front", name="Back-screw boss print chamfer")
+for b, col in [("Front", "#2f3338"), ("Back", "#1d2024"), ("Hold-down", "#9bc53d"), ("REF 21700", "#3b6fb6")] + ([] if __import__("os").environ.get("NO_BOARD_REF") else [("REF PCB", "#1f7a45"), ("REF cover + OLED", "#2b4a8a"), ("REF USB-C", "#ff9f1c"), ("REF underside parts", "#777777")]):
     c("appearance.assign", bodies=[b], color=col)
 print(json.dumps({"commands": cmds}, indent=1))
 import sys; print("outer H", r(X1-X0), "W", r(Y1-Y0), "T", r(ZF-ZB), file=sys.stderr)
