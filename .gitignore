@@ -23,3 +23,7 @@ onshape*/doc.json
 # secrets never belong here
 *.env
 *.key
+# generated PC-bridge batches and build outputs
+v3/out_t096_pc.json
+v3/pc_batches*.json
+v3/pc_old.json
